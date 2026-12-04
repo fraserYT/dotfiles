@@ -382,8 +382,13 @@ o       Open next a free console
 # This file is a copy of /etc/mc/mc.menu with these entries added (a user menu replaces the
 # system one rather than extending it).
 + f \.sql$ & t r
-S       Run this SQL on the strategy DB (psql, one transaction)
+S       Run this SQL on the strategy DB, READ-ONLY login (queries only; writes need O)
         bsb-sql run %f
+        printf "\nPress Enter to return to mc"; read _
+
++ f \.sql$ & t r
+O       Run this SQL as the OWNER (any write or migration; psql, one transaction)
+        bsb-sql --owner run %f
         printf "\nPress Enter to return to mc"; read _
 
 Q       Open Harlequin (SQL editor) on the strategy DB

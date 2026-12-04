@@ -5,7 +5,13 @@
 #   bsb-sql run FILE.sql   show the file, ask y/N, run it with psql as ONE transaction
 #                          (ON_ERROR_STOP + --single-transaction: any error rolls the whole file back)
 #   bsb-sql ide            open Harlequin (terminal SQL editor + results grid) on the same database
-#   bsb-sql check          `select 1`, to prove the connection works
+#   bsb-sql check          prove the connection works and print which role it logs in as
+#
+#   --owner (first argument, before run/ide/check): connect as the schema OWNER instead, for
+#   migrations and any write. The default login is readonly_user (checked 4 Dec 2026): it reads only and gets
+#   "permission denied for schema labs" on DDL (27 Nov 2026, v38). The owner URL lives in its own
+#   1Password item, referenced from ~/.config/bsb/strategy-db-owner.env (override: BSB_SQL_OWNER_ENV),
+#   same one-line op:// format as the default file.
 #
 # The connection: one postgres:// URL, the same value as STRATEGY_DB_URL in bsb-strategy-system's
 # env file. It never sits on disk here or passes through Claude: ~/.config/bsb/strategy-db.env holds
@@ -19,6 +25,13 @@ set -euo pipefail
 
 LABEL="strategy"
 ENV_FILE="${BSB_SQL_ENV:-$HOME/.config/bsb/strategy-db.env}"
+
+# --owner swaps in the owner connection; the label makes the y/N prompt say which role will run it.
+if [[ "${1:-}" == "--owner" ]]; then
+  shift
+  LABEL="strategy (as OWNER)"
+  ENV_FILE="${BSB_SQL_OWNER_ENV:-$HOME/.config/bsb/strategy-db-owner.env}"
+fi
 
 die() { printf 'bsb-sql: %s\n' "$*" >&2; exit 1; }
 
@@ -100,7 +113,17 @@ case "${1:-}" in
     printf '\nRun %s on the LIVE %s database (one transaction)? [y/N] ' "$(basename "$file")" "$LABEL"
     read -r answer
     [[ "$answer" == y || "$answer" == Y ]] || { echo "Not run."; exit 0; }
-    with_url psql URL -v ON_ERROR_STOP=1 --single-transaction -f "$file"
+    # On failure, point at --owner when the cause is a missing DDL privilege (the 27 Nov v38 trap).
+    log=$(mktemp)
+    trap 'rm -f "$log"' EXIT
+    if ! with_url psql URL -v ON_ERROR_STOP=1 --single-transaction -f "$file" 2> >(tee "$log" >&2); then
+      sleep 0.2   # let the tee process finish writing
+      if [[ "$LABEL" == "strategy" ]] && grep -q "permission denied for schema" "$log"; then
+        printf '\nbsb-sql: nothing was applied (one transaction). This file needs the schema owner:\n' >&2
+        printf '         run it again with --owner (mc: F2 then O).\n' >&2
+      fi
+      exit 1
+    fi
     ;;
   ide)
     preflight
@@ -109,7 +132,7 @@ case "${1:-}" in
     ;;
   check)
     preflight
-    with_url psql URL -c "select 1 as connected"
+    with_url psql URL -c "select 1 as connected, current_user as logged_in_as"
     ;;
   *)
     sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
