@@ -209,7 +209,7 @@ Keep planning and communication lean. Rules:
 3. **Mark the chat wrapped** — `"$HOME/Local Sites/bunsen/bin/bunsen" threads wrapped me`, as the
    last tool call of the session. `me` resolves the session from the process the command runs in,
    so there is nothing to look up. It also releases every area this thread claimed in Bunsen (see
-   Master thread below), so a tidy close never shows as a stale holder in the morning. This is the only signal Bunsen gets that a session ended tidily:
+   Maestro thread below), so a tidy close never shows as a stale holder in the morning. This is the only signal Bunsen gets that a session ended tidily:
    without it the fleet view files a properly closed chat under `dropped`, next to the ones that
    were simply abandoned. The marker lapses by itself if the conversation carries on more than two
    minutes afterwards, so run it again at the real close.
@@ -221,21 +221,21 @@ Keep planning and communication lean. Rules:
 4. **Recap in chat** — what landed, what is still open, what is owed next, and anything left
    uncommitted or unverified. Say plainly what was not finished.
 
-### Master thread and claims (ruled 2026-10-01, built 2026-10-02)
+### Maestro thread and claims (ruled 2026-10-01, built 2026-10-02, renamed from "master" 2026-11-09)
 
-One thread a day is the **master**: a cockpit, never a switchboard. It is opened from
-`~/Local Sites` and told `/master`; it runs the morning review, hears what Fraser intends to work
-on, sorts each item into resume / new thread with a brief / no thread, and records that in Bunsen
+One thread a day is the **maestro**, never a switchboard (it was the "master" until 9 Nov 2026,
+and `/master` still answers until 16 Nov). It is opened from `~/Local Sites` and told `/maestro`;
+it runs the morning review, hears what Fraser intends to work on, sorts each item into resume / new thread with a brief / no thread, and records that in Bunsen
 (`bunsen claims`). It never edits a repo. Every other thread reads the claims at start through a
-SessionStart hook (`bunsen claims hook`): who the master is, what this thread holds, any brief
+SessionStart hook (`bunsen claims hook`): who the maestro is, what this thread holds, any brief
 waiting for the repo it sits in, and a warning if that repo is claimed by another live thread.
-No thread ever waits on the master for a reply.
+No thread ever waits on the maestro for a reply.
 
 - Before editing in a thread: `bunsen claims claim <area> --repo <name> --brief "..."` (one line;
   the hook tells you if a brief is already waiting for the repo, in which case `claim <area>` picks
   it up).
 - A repo the hook says is held by another live thread is not edited here: switch to that thread,
-  or ask the master to reassign.
+  or ask the maestro to reassign.
 - `bunsen worktrees` is the lifecycle audit: parked, dirty, push, pr, open, remove. The thread that
   owns a tree runs the printed command; nothing else removes it.
 

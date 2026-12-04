@@ -105,3 +105,9 @@ bind = $mainMod ALT SHIFT, code:19, movetoworkspace, 20
 # code:191 not F13: xkb maps the F13 keycode to XF86Tools, so a keysym bind never fires.
 bind = , code:191, exec, $HOME/Claude/bsb/bunsen/bin/bunsen-ptt start
 bindr = , code:191, exec, $HOME/Claude/bsb/bunsen/bin/bunsen-ptt stop
+
+# Keyboard clicking (hints, github.com/AlfredoSequeida/hints, installed 4 Dec 2026; replaced
+# wl-kbptr the same day): Super+; puts Vimium-style labels on the buttons/links of the focused
+# app; type one to click (Shift = right click, Ctrl = hover, Alt = drag). Vimium stays the tool
+# inside browsers. Fraser maps this to a single key (F double-tap) on the Voyager.
+bind = $mainMod, semicolon, exec, $HOME/.local/bin/hints

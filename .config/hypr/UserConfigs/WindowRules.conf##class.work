@@ -124,7 +124,8 @@ windowrule = workspace 2, tag:browser*
 # workspace 2. This pins that one window by class AND title, so the PWA rule is left alone and any
 # other --app window on 127.0.0.1 is unaffected. Later rule wins, so it must stay below line 117.
 # Add `silent` after the 1 if it should open there without pulling focus.
-windowrule = workspace 1, class:^(chrome-127\.0\.0\.1__-Default)$
+# 4 Dec 2026: Bunsen moved 1 -> 13 (Fraser; ws1 is now the Firefox mail/Asana/Todoist window).
+windowrule = workspace 13 silent, class:^(chrome-127\.0\.0\.1__-Default)$
 # Dial (radio) app window -> workspace 20. Same reason as Bunsen: the class comes from the URL
 # (frasers-Mac-mini.local:8090), so it also matches the PWA tag rule and must stay below line 117.
 windowrule = workspace 20, class:^(chrome-frasers-mac-mini\.local__-Default)$
@@ -186,6 +187,7 @@ windowrule = opacity 1 0.86, tag:im*
 windowrule = opacity 1 0.86, tag:multimedia*
 windowrule = opacity 0.9 0.8, tag:file-manager*
 windowrule = opacity 0.8 0.7, tag:terminal*
+windowrule = opacity 1.0 override 1.0 override, class:^(kitty)$  # solid kitty, beats tag:terminal and inactive_opacity (2 Oct 2026)
 windowrule = opacity 0.8 0.7, tag:settings*
 windowrule = opacity 0.82 0.75, tag:viewer*
 windowrule = opacity 0.9 0.7, tag:wallpaper*

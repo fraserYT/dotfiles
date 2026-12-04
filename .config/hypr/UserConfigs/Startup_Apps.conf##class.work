@@ -52,20 +52,24 @@ $livewallpaper=""
 # xdg-desktop-portal-hyprland (should be auto starting. However, you can force to start)
 #exec-once = $scriptsDir/PortalHyprland.sh
 
-# Daily startup apps
-exec-once = [workspace 1 silent] firefoxpwa site launch 01K1T7P658PJBEWBS5D55A4V6B
-exec-once = [workspace 2 silent] firefox
-exec-once = [workspace 3 silent] /home/fraser/.local/share/JetBrains/Toolbox/apps/phpstorm/bin/phpstorm
+# Daily startup apps (rewritten 4 Dec 2026, system-setup thread). Only these launch at login:
+#   1 Firefox: Gmail personal, Gmail BsB, Asana BsB, Todoist   2 Firefox, empty
+#   3 kitty (last session)   4 Obsidian   5 Slack   10 1Password   13 Bunsen   20 Dial
+# Dropped: BsBMail PWA, Asana PWA, PhpStorm.
+# Firefox needs a script: two windows from one process + container tabs (see the script).
+exec-once = $UserScripts/firefox-startup.sh
+exec-once = [workspace 3 silent] sh -c '[ -f ~/.config/kitty/last.kitty-session ] && exec kitty --session ~/.config/kitty/last.kitty-session'
 # Obsidian: launch gated on network + Secret Service + real API reachability,
 # with per-boot diagnostics in ~/.local/state/obsidian-launch.log.
-# Chases the Sync-disconnects-on-reboot issue; script carries the full why.
-exec-once = [workspace 4 silent] /home/fraser/.config/hypr/UserScripts/obsidian-launch.sh
-# Previous inline gate, kept for rollback:
-#exec-once = [workspace 4 silent] sh -c 'nm-online -s -q -t 30; for i in $(seq 1 60); do gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.GetNameOwner org.freedesktop.secrets >/dev/null 2>&1 && break; sleep 0.5; done; env DESKTOPINTEGRATION=1 /home/fraser/AppImages/obsidian.appimage --no-sandbox'
+exec-once = [workspace 4 silent] $UserScripts/obsidian-launch.sh
 exec-once = [workspace 5 silent] slack
 exec-once = [workspace 10 silent] 1password
-exec-once = [workspace 14 silent] firefoxpwa site launch 01K1TA6XJSKGPS7P43B39RXHWP
+# Bunsen and Dial are Chromium --app windows: their workspaces come from class rules in
+# UserConfigs/WindowRules.conf (exec rules do not reach them; Chromium forks and re-parents).
+exec-once = /home/fraser/Claude/bsb/bunsen/bin/bunsen dashboard
+exec-once = chromium-browser --app=http://frasers-Mac-mini.local:8090/ --user-data-dir=$HOME/.config/guybrush-radio-app --class=dial --window-size=1100,860 --no-first-run --no-default-browser-check
 
-# kitty session persistence (19 Oct 2026): reopen the tabs the timer last snapshotted
-# (~/.local/bin/kitty-session-save). Once per login; a plain `kitty` keeps opening empty.
-exec-once = [ -f ~/.config/kitty/last.kitty-session ] && kitty --session ~/.config/kitty/last.kitty-session
+# hints daemon (Super+;): restart once Hyprland's session env is in the systemd user manager, so
+# it never runs with the previous login's HYPRLAND_INSTANCE_SIGNATURE. XDG_SESSION_TYPE comes from
+# ~/.config/systemd/user/hintsd.service.d/wayland.conf. (4 Dec 2026)
+exec-once = sh -c 'sleep 2; systemctl --user restart hintsd'
